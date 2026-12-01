@@ -75,3 +75,8 @@ details.universe-switch:not([open])>.universe-menu{display:none!important}
 details.universe-switch[open]>.universe-menu{display:block!important;z-index:1000}
 details.universe-switch[open]>.universe-trigger{border-color:var(--universe-accent)}
 header,header nav,header nav ul{overflow:visible}
+
+/* JSL Tools is an internal shortcut, not a new public brand. */
+.universe-entry-tools .universe-tools-mark{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#253a32,#14231d);border:1px solid #8bbb7138;color:#b6ff00}
+.universe-entry-tools .universe-tools-mark svg{width:28px;height:28px}
+.universe-entry-tools .universe-entry-copy strong{color:#d5f9a5}
