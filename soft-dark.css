@@ -338,3 +338,46 @@ footer ul li::before{content:none!important;display:none!important}
 @media(max-width:760px){.products-grid{grid-template-columns:1fr 1fr}.products-heading{align-items:flex-start;flex-direction:column;gap:9px}}
 @media(max-width:560px){.products-grid{grid-template-columns:1fr}.product-card .product-visual{height:175px;min-height:175px}.product-card .product-copy{padding:21px}.products-heading{margin-top:42px}}
 @media(prefers-reduced-motion:reduce){.product-card{transition:none}.product-card:hover{transform:none}}
+
+
+/* Project actions are understated text links, never archive-wide buttons. */
+.featured-projects .project-link:not(.project-link-muted),
+.archive-details .mini-project-grid .mini-project .project-link,
+.products-grid .product-card .project-link{
+  display:inline-flex;
+  width:fit-content;
+  max-width:100%;
+  min-height:0;
+  padding:0;
+  margin-top:auto;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  align-items:center;
+  justify-content:flex-start;
+  gap:0;
+  line-height:1.4;
+  font-size:.83rem;
+  font-weight:650;
+  text-decoration:none;
+}
+.archive-details .mini-project-grid .mini-project .project-link,
+.archive-details .mini-project-grid .mini-project .project-link:visited{
+  color:var(--mini-accent);
+}
+.archive-details .mini-project-grid .mini-project .project-link:hover,
+.archive-details .mini-project-grid .mini-project .project-link:focus-visible{
+  color:var(--mini-accent);
+  border:0;
+  background:none;
+}
+.featured-projects .project-link:not(.project-link-muted):hover,
+.featured-projects .project-link:not(.project-link-muted):focus-visible,
+.archive-details .mini-project-grid .mini-project .project-link:hover,
+.archive-details .mini-project-grid .mini-project .project-link:focus-visible,
+.products-grid .product-card .project-link:hover,
+.products-grid .product-card .project-link:focus-visible{
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
