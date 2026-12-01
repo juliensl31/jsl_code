@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
       entries[event.key === 'ArrowDown' ? 0 : entries.length - 1]?.focus();
     }
   });
+  menu.addEventListener('click', (event) => {
+    if (event.target.closest('a[href^="#"]')) close();
+  });
   menu.addEventListener('keydown', (event) => {
     const position = entries.indexOf(document.activeElement);
     if (event.key === 'Escape') {
