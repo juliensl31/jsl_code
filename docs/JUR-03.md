@@ -1,0 +1,4 @@
+# JUR-03 — Portfolio JSL Code
+Audit du code au commit 245d32631fbc29d05eb5f0bccdc5af8449802335. Page statique, contact mailto, site.js sans traceur publicitaire identifié. Images distantes OBSKKUR : requêtes tierces possibles. Météo Live exclue de cette notice.
+Sources : https://www.cnil.fr/fr/informer-les-personnes ; https://www.cnil.fr/fr/rgpd-en-pratique-communiquer-en-ligne ; https://www.cloudflare.com/cloudflare-customer-dpa/
+À confirmer avant validation/publication : fonctionnement de hello@jslcode.com, prestataire de boîte de réception, durées opérationnelles de conservation, configuration effective des traceurs et journaux, garanties de transfert applicables aux comptes, statut de l'éditeur et droits sur les témoignages et images. Les critères de conservation de la notice sont proposés et doivent être appliqués effectivement. CGV et CGH restent des brouillons non contractuels. Aucun ancien SIRET réintroduit.
