@@ -34,13 +34,15 @@
   const state = { city: DEFAULT_CITY, fahrenheit: false, forecast: null, favorites: [], requestId: 0, searchId: 0, searchTimer: null, searchController: null };
   const secureStore = {
     get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } }
+    set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } },
+    remove(key) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
   };
+  const privatePlace = c => c && (c.ephemeral === true || c.name === 'Ma position' || c.country === 'Position actuelle');
   const stored = secureStore.get(STORAGE_KEY);
-  if (stored) { try { const c = JSON.parse(stored); if (c && Number.isFinite(c.latitude) && Number.isFinite(c.longitude) && Math.abs(c.latitude) <= 90 && Math.abs(c.longitude) <= 180 && typeof c.name === 'string') state.city = c; } catch { /* invalid saved city */ } }
+  if (stored) { try { const c = JSON.parse(stored); if (privatePlace(c)) secureStore.remove(STORAGE_KEY); else if (c && Number.isFinite(c.latitude) && Number.isFinite(c.longitude) && Math.abs(c.latitude) <= 90 && Math.abs(c.longitude) <= 180 && typeof c.name === 'string') state.city = c; } catch { /* invalid saved city */ } }
   state.fahrenheit = secureStore.get(UNIT_KEY) === 'true';
   const validCity = c => c && typeof c.name === 'string' && Number.isFinite(c.latitude) && Number.isFinite(c.longitude) && Math.abs(c.latitude) <= 90 && Math.abs(c.longitude) <= 180;
-  try { const saved = JSON.parse(secureStore.get(FAVORITES_KEY) || '[]'); if (Array.isArray(saved)) state.favorites = saved.filter(validCity).slice(0,10); } catch { /* favourites optional */ }
+  try { const saved = JSON.parse(secureStore.get(FAVORITES_KEY) || '[]'); if (Array.isArray(saved)) { state.favorites = saved.filter(c=>validCity(c)&&!privatePlace(c)).slice(0,10); if(saved.some(privatePlace)) secureStore.set(FAVORITES_KEY,JSON.stringify(state.favorites)); } } catch { /* favourites optional */ }
   const cityKey = c => Number(c.latitude).toFixed(3) + ':' + Number(c.longitude).toFixed(3);
   const isFavorite = city => state.favorites.some(c => cityKey(c) === cityKey(city));
   const updateFavoriteButton = () => { const active = isFavorite(state.city); $('favorite-toggle').setAttribute('aria-pressed',String(active)); $('favorite-toggle').textContent = active ? '★ Dans vos favoris' : '☆ Ajouter aux favoris'; };
@@ -191,7 +193,7 @@
       const data = await fetchJSON('https://api.open-meteo.com/v1/forecast?' + qs.toString());
       if (id !== state.requestId) return;
       if (!data.current || !data.daily || !data.hourly || !Array.isArray(data.daily.time)) throw new Error('Données incomplètes');
-      state.city = city; secureStore.set(STORAGE_KEY, JSON.stringify(city)); render(data);
+      state.city = city; if(!privatePlace(city)) secureStore.set(STORAGE_KEY, JSON.stringify(city)); render(data);
     } catch (e) {
       if (id !== state.requestId) return;
       $('updated').textContent = 'Données indisponibles';
@@ -238,6 +240,7 @@
   dialog.addEventListener('close',()=>{if(state.searchController)state.searchController.abort();});
   $('refresh-btn').addEventListener('click',()=>loadWeather(state.city));
   $('favorite-toggle').addEventListener('click',()=>{
+    if(privatePlace(state.city)){notice('Recherchez une ville pour l’ajouter aux favoris.');return;}
     if(isFavorite(state.city))state.favorites=state.favorites.filter(c=>cityKey(c)!==cityKey(state.city));
     else {state.favorites.unshift({...state.city});state.favorites=state.favorites.slice(0,10);}
     saveFavorites();updateFavoriteButton();
@@ -248,6 +251,7 @@
   $('day-close').addEventListener('click',()=>$('day-dialog').close());
   for(const d of [$('favorites-dialog'),$('day-dialog')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
   $('share-btn').addEventListener('click',async()=>{
+    if(privatePlace(state.city)){notice('Recherchez une ville pour partager un lien sans votre position actuelle.');return;}
     const loc=new URL(window.location.href);
     loc.searchParams.set('lat',String(state.city.latitude));loc.searchParams.set('lon',String(state.city.longitude));
     loc.searchParams.set('city',state.city.name);loc.searchParams.set('country',state.city.country||'');
@@ -266,7 +270,7 @@
     navigator.geolocation.getCurrentPosition(pos=>{
       const latitude=pos.coords.latitude,longitude=pos.coords.longitude;
       if (!Number.isFinite(latitude)||!Number.isFinite(longitude)) {notice('Impossible de déterminer votre position.');return;}
-      loadWeather({name:'Ma position',country:'Position actuelle',latitude,longitude});
+      loadWeather({name:'Ma position',country:'Position actuelle',latitude:Number(latitude.toFixed(2)),longitude:Number(longitude.toFixed(2)),ephemeral:true});
     },()=>{notice('Position indisponible ou autorisation refusée. Vous pouvez chercher une ville manuellement.');$('updated').textContent=state.forecast?'Localisation non disponible':'Sélectionnez une ville';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
   }
   $('locate-btn').addEventListener('click',locate);
@@ -278,7 +282,7 @@
     const params=new URLSearchParams(window.location.search);
     const lat=Number(params.get('lat')),lon=Number(params.get('lon')),name=params.get('city');
     if(params.has('lat')&&params.has('lon')&&name&&name.length<=100&&Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180)
-      state.city={latitude:lat,longitude:lon,name,country:(params.get('country')||'').slice(0,100),admin1:(params.get('region')||'').slice(0,100)};
+      state.city={latitude:lat,longitude:lon,name,country:(params.get('country')||'').slice(0,100),admin1:(params.get('region')||'').slice(0,100),ephemeral:true};
   }catch{/* ignore invalid shared link */}
   loadWeather(state.city);
 })();
