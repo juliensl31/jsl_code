@@ -1,0 +1,19 @@
+name: Meteo privacy tests
+on:
+  pull_request:
+    paths:
+      - 'app_meteo_js/**'
+      - 'tests/meteo-privacy.test.mjs'
+      - '.github/workflows/meteo-privacy.yml'
+permissions:
+  contents: read
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check app_meteo_js/script.js
+      - run: node --test tests/meteo-privacy.test.mjs
